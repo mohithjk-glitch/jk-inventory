@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JK Textiles & Readymades — Inventory Management & Billing System">
+    <title>JK Textiles & Readymades — Inventory & Billing</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2/dist/quagga.min.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- ============================================
+     AUTH PAGE
+     ============================================ -->
+    <div id="auth-page">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-brand">
+                    <span class="brand-icon">🧵</span>
+                    <h1>JK Textiles & Readymades</h1>
+                    <p>Inventory Management & Billing</p>
+                </div>
+
+                <!-- Login Form -->
+                <div id="login-form-container">
+                    <form id="login-form">
+                        <div class="auth-type-toggle">
+                            <button type="button" class="auth-type-btn active" data-type="phone">📱 Phone</button>
+                            <button type="button" class="auth-type-btn" data-type="email">📧 Gmail</button>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone / Email</label>
+                            <input type="tel" class="form-input auth-identifier" placeholder="Enter phone number"
+                                pattern="[0-9]{10}" title="10-digit phone number" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <div class="input-wrapper">
+                                <input type="password" class="form-input auth-password" placeholder="Enter password"
+                                    required minlength="6">
+                                <button type="button" class="toggle-password">👁</button>
+                            </div>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" id="remember-me">
+                            <label for="remember-me">Remember me</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">Login</button>
+                    </form>
+                    <div class="auth-footer">
+                        Don't have an account? <a href="#" id="show-signup">Sign Up</a>
+                    </div>
+                </div>
+
+                <!-- Signup Form -->
+                <div id="signup-form-container" class="hidden">
+                    <form id="signup-form">
+                        <div class="auth-type-toggle">
+                            <button type="button" class="auth-type-btn active" data-type="phone">📱 Phone</button>
+                            <button type="button" class="auth-type-btn" data-type="email">📧 Gmail</button>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone / Email</label>
+                            <input type="tel" class="form-input auth-identifier" placeholder="Enter phone number"
+                                pattern="[0-9]{10}" title="10-digit phone number" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <div class="input-wrapper">
+                                <input type="password" class="form-input auth-password"
+                                    placeholder="Create password (min 6 chars)" required minlength="6">
+                                <button type="button" class="toggle-password">👁</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm Password</label>
+                            <div class="input-wrapper">
+                                <input type="password" class="form-input auth-confirm-password"
+                                    placeholder="Confirm password" required minlength="6">
+                                <button type="button" class="toggle-password">👁</button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
+                    </form>
+                    <div class="auth-footer">
+                        Already have an account? <a href="#" id="show-login">Login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+     MAIN APP
+     ============================================ -->
+    <div id="app-container" class="hidden">
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn">☰</button>
+
+        <!-- Sidebar -->
+        <aside id="sidebar">
+            <div class="sidebar-brand">
+                <h2>JK Textiles</h2>
+                <p>Inventory & Billing</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a class="nav-link active" data-page="dashboard">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <a class="nav-link" data-page="inventory">
+                    <span class="nav-icon">📦</span> Inventory
+                </a>
+                <a class="nav-link" data-page="billing">
+                    <span class="nav-icon">🧾</span> Billing
+                </a>
+                <a class="nav-link" data-page="barcode">
+                    <span class="nav-icon">📷</span> Barcode Billing
+                </a>
+                <a class="nav-link" data-page="reports">
+                    <span class="nav-icon">📈</span> Reports
+                </a>
+                <a class="nav-link" data-page="settings">
+                    <span class="nav-icon">⚙️</span> Settings
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="user-avatar">JK</div>
+                    <div class="user-info">
+                        <p id="user-display">User</p>
+                        <span>Shop Admin</span>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-block btn-sm" id="logout-btn">🚪 Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="main-content">
+
+            <!-- ========== DASHBOARD ========== -->
+            <section id="page-dashboard" class="page-section">
+                <div class="page-header">
+                    <h1>Dashboard</h1>
+                </div>
+                <div class="stats-grid" id="dashboard-cards"></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                    <div class="content-card">
+                        <div class="content-card-header">
+                            <h3>⚠️ Low Stock Alerts</h3>
+                        </div>
+                        <div id="low-stock-alerts"></div>
+                    </div>
+                    <div class="content-card">
+                        <div class="content-card-header">
+                            <h3>🕐 Recent Transactions</h3>
+                        </div>
+                        <div id="recent-transactions"></div>
+                    </div>
+                </div>
+                <div class="content-card" style="margin-top:20px;">
+                    <div class="content-card-header">
+                        <h3>💾 Storage Usage</h3>
+                    </div>
+                    <div id="storage-usage"></div>
+                </div>
+            </section>
+
+            <!-- ========== INVENTORY ========== -->
+            <section id="page-inventory" class="page-section hidden">
+                <div class="page-header">
+                    <h1>Inventory Management</h1>
+                    <div class="page-header-actions">
+                        <button class="btn btn-secondary" id="add-category-btn">+ Add Category</button>
+                        <button class="btn btn-primary" id="add-product-btn">+ Add Product</button>
+                    </div>
+                </div>
+
+                <!-- Categories -->
+                <h3 class="section-title">Categories</h3>
+                <div class="categories-grid" id="categories-list"></div>
+
+                <!-- Products -->
+                <h3 class="section-title">Products</h3>
+                <div class="filter-bar">
+                    <div class="search-bar">
+                        <input type="text" class="form-input" id="inventory-search" placeholder="Search products...">
+                    </div>
+                    <select class="form-input" id="inventory-category-filter" style="max-width:200px;">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+                <div class="products-grid" id="products-grid"></div>
+            </section>
+
+            <!-- ========== BILLING ========== -->
+            <section id="page-billing" class="page-section hidden">
+                <div class="page-header">
+                    <h1>Billing</h1>
+                    <div class="search-bar">
+                        <input type="text" class="form-input" id="billing-search" placeholder="Search products...">
+                    </div>
+                </div>
+                <div class="billing-layout">
+                    <div class="billing-products-panel">
+                        <div class="billing-category-tabs" id="billing-category-tabs"></div>
+                        <div class="billing-products-scroll">
+                            <div class="billing-products-grid" id="billing-products-grid"></div>
+                        </div>
+                    </div>
+                    <div class="cart-panel">
+                        <div class="cart-header">
+                            <h3>🛒 Cart</h3>
+                            <button class="btn btn-ghost btn-sm" id="clear-cart-btn">Clear</button>
+                        </div>
+                        <div class="cart-customer">
+                            <input type="text" class="form-input" id="customer-name" placeholder="Customer Name *">
+                            <input type="tel" class="form-input" id="customer-phone" placeholder="Phone Number *">
+                        </div>
+                        <div class="cart-items" id="cart-items">
+                            <div class="empty-cart">
+                                <p>🛒 Cart is empty</p>
+                                <p>Select products to begin billing</p>
+                            </div>
+                        </div>
+                        <div class="cart-summary hidden" id="cart-summary">
+                            <div class="discount-bar">
+                                <label>Discount:</label>
+                                <select id="discount-type">
+                                    <option value="flat">₹ Flat</option>
+                                    <option value="percent">%</option>
+                                </select>
+                                <input type="number" id="discount-value" placeholder="0" min="0" step="any">
+                            </div>
+                            <div class="gst-toggle">
+                                <input type="checkbox" id="billing-gst-toggle">
+                                <label for="billing-gst-toggle">Apply GST</label>
+                            </div>
+                            <div class="summary-row subtotal">
+                                <span>Subtotal</span>
+                                <span id="cart-subtotal">₹0.00</span>
+                            </div>
+                            <div class="summary-row gst">
+                                <span>GST</span>
+                                <span id="cart-gst">₹0.00</span>
+                            </div>
+                            <div class="summary-row discount">
+                                <span>Discount</span>
+                                <span id="cart-discount-display">- ₹0.00</span>
+                            </div>
+                            <div class="summary-row grand-total">
+                                <span>Grand Total</span>
+                                <span id="cart-grand-total">₹0.00</span>
+                            </div>
+                        </div>
+                        <div class="cart-actions">
+                            <button class="btn btn-primary btn-lg" id="generate-invoice-btn">Generate Invoice</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== BARCODE BILLING ========== -->
+            <section id="page-barcode" class="page-section hidden">
+                <div class="page-header">
+                    <h1>Barcode Billing</h1>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 380px;gap:20px;">
+                    <div>
+                        <div class="content-card">
+                            <div class="barcode-scanner-area">
+                                <div id="barcode-viewfinder" class="hidden"></div>
+                                <div style="display:flex;gap:10px;justify-content:center;margin-bottom:15px;">
+                                    <button class="btn btn-primary" id="start-scan-btn">📷 Start Camera Scan</button>
+                                    <button class="btn btn-danger hidden" id="stop-scan-btn">⏹ Stop Scan</button>
+                                </div>
+                                <div class="barcode-manual-input">
+                                    <input type="text" class="form-input" id="barcode-manual-input"
+                                        placeholder="Enter barcode manually and press Enter">
+                                    <button class="btn btn-primary" id="barcode-submit-btn">Add</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cart-panel">
+                        <div class="cart-header">
+                            <h3>🛒 Cart</h3>
+                            <button class="btn btn-ghost btn-sm" id="barcode-clear-cart-btn">Clear</button>
+                        </div>
+                        <div class="cart-customer">
+                            <input type="text" class="form-input" id="barcode-customer-name"
+                                placeholder="Customer Name *">
+                            <input type="tel" class="form-input" id="barcode-customer-phone"
+                                placeholder="Phone Number *">
+                        </div>
+                        <div class="cart-items" id="barcode-cart-items">
+                            <div class="empty-cart">
+                                <p>🛒 Cart is empty</p>
+                                <p>Scan a barcode or enter it manually</p>
+                            </div>
+                        </div>
+                        <div class="cart-summary hidden" id="barcode-cart-summary">
+                            <div class="discount-bar">
+                                <label>Discount:</label>
+                                <select id="barcode-discount-type">
+                                    <option value="flat">₹ Flat</option>
+                                    <option value="percent">%</option>
+                                </select>
+                                <input type="number" id="barcode-discount-value" placeholder="0" min="0" step="any">
+                            </div>
+                            <div class="gst-toggle">
+                                <input type="checkbox" id="barcode-gst-toggle">
+                                <label for="barcode-gst-toggle">Apply GST</label>
+                            </div>
+                            <div class="summary-row subtotal">
+                                <span>Subtotal</span>
+                                <span id="barcode-cart-subtotal">₹0.00</span>
+                            </div>
+                            <div class="summary-row gst">
+                                <span>GST</span>
+                                <span id="barcode-cart-gst">₹0.00</span>
+                            </div>
+                            <div class="summary-row discount">
+                                <span>Discount</span>
+                                <span id="barcode-cart-discount-display">- ₹0.00</span>
+                            </div>
+                            <div class="summary-row grand-total">
+                                <span>Grand Total</span>
+                                <span id="barcode-cart-grand-total">₹0.00</span>
+                            </div>
+                        </div>
+                        <div class="cart-actions">
+                            <button class="btn btn-primary btn-lg" id="barcode-generate-invoice-btn">Generate
+                                Invoice</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== REPORTS ========== -->
+            <section id="page-reports" class="page-section hidden">
+                <div class="page-header">
+                    <h1>Sales Reports</h1>
+                    <div class="page-header-actions">
+                        <button class="btn btn-secondary" id="export-report-csv">📥 Export CSV</button>
+                        <button class="btn btn-secondary" id="print-report">🖨️ Print</button>
+                    </div>
+                </div>
+                <div class="report-range-bar">
+                    <button class="report-range-btn active" data-range="today">Today</button>
+                    <button class="report-range-btn" data-range="week">This Week</button>
+                    <button class="report-range-btn" data-range="month">This Month</button>
+                    <button class="report-range-btn" data-range="year">This Year</button>
+                    <button class="report-range-btn" data-range="custom">Custom</button>
+                </div>
+                <div class="custom-range-picker hidden" id="custom-range-picker">
+                    <input type="date" id="report-start-date">
+                    <span style="color:var(--text-muted)">to</span>
+                    <input type="date" id="report-end-date">
+                    <button class="btn btn-primary btn-sm" id="apply-custom-range">Apply</button>
+                </div>
+                <div class="stats-grid" id="report-summary-cards"></div>
+                <div class="report-grid">
+                    <div class="content-card">
+                        <div class="content-card-header">
+                            <h3>📊 Sales Chart</h3>
+                        </div>
+                        <div class="chart-container"><canvas id="sales-chart"></canvas></div>
+                    </div>
+                    <div class="content-card">
+                        <div class="content-card-header">
+                            <h3>📁 Category Breakdown</h3>
+                        </div>
+                        <div id="category-breakdown"></div>
+                    </div>
+                </div>
+                <div class="content-card">
+                    <div class="content-card-header">
+                        <h3>🏆 Top Products</h3>
+                    </div>
+                    <div id="top-products-list"></div>
+                </div>
+                <div class="content-card">
+                    <div class="content-card-header">
+                        <h3>🧾 Invoices</h3>
+                    </div>
+                    <div id="report-invoices-list"></div>
+                </div>
+            </section>
+
+            <!-- ========== SETTINGS ========== -->
+            <section id="page-settings" class="page-section hidden">
+                <div class="page-header">
+                    <h1>Settings</h1>
+                </div>
+                <form id="settings-form">
+                    <div class="content-card">
+                        <h3 class="section-title">Shop Information</h3>
+                        <div class="settings-grid">
+                            <div class="form-group">
+                                <label>Shop Name</label>
+                                <input type="text" class="form-input" id="setting-shop-name"
+                                    placeholder="JK Textiles & Readymades">
+                            </div>
+                            <div class="form-group">
+                                <label>Shop Phone</label>
+                                <input type="tel" class="form-input" id="setting-shop-phone"
+                                    placeholder="Enter shop phone number">
+                            </div>
+                            <div class="form-group" style="grid-column:1/-1;">
+                                <label>Shop Address</label>
+                                <textarea class="form-input" id="setting-shop-address"
+                                    placeholder="Enter complete shop address"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>GSTIN</label>
+                                <input type="text" class="form-input" id="setting-gstin"
+                                    placeholder="e.g., 33AABCT1234F1ZH">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="content-card">
+                        <h3 class="section-title">Billing Preferences</h3>
+                        <div class="settings-grid">
+                            <div class="form-group">
+                                <label>Default GST Rate (%)</label>
+                                <input type="number" class="form-input" id="setting-default-gst" value="5" min="0"
+                                    max="28">
+                            </div>
+                            <div class="form-group">
+                                <label>Low Stock Threshold</label>
+                                <input type="number" class="form-input" id="setting-low-stock" value="5" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label>Invoice Prefix</label>
+                                <input type="text" class="form-input" id="setting-invoice-prefix" value="JK"
+                                    maxlength="10">
+                            </div>
+                            <div class="form-group" style="grid-column:1/-1;">
+                                <label>Invoice Footer Text</label>
+                                <textarea class="form-input" id="setting-invoice-terms"
+                                    placeholder="Thank you for shopping with us!"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg">💾 Save Settings</button>
+                </form>
+
+                <div class="content-card" style="margin-top:25px;">
+                    <h3 class="section-title">Data Management</h3>
+                    <p style="color:var(--text-secondary);font-size:0.85rem;margin-bottom:15px;">Export, import, or
+                        clear all your inventory and billing data.</p>
+                    <div class="data-actions">
+                        <button class="btn btn-secondary" id="export-data-btn">📤 Export Data (JSON)</button>
+                        <button class="btn btn-secondary" id="import-data-btn">📥 Import Data</button>
+                        <input type="file" id="import-file-input" accept=".json" style="display:none">
+                        <button class="btn btn-danger" id="clear-data-btn">🗑️ Clear All Data</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ============================================
+     MODALS
+     ============================================ -->
+
+    <!-- Category Modal -->
+    <div class="modal-overlay" id="category-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="category-modal-title">Add Category</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="category-form">
+                    <div class="form-group">
+                        <label>Category Name *</label>
+                        <input type="text" class="form-input" id="category-name" placeholder="e.g., Sarees, Shirts"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea class="form-input" id="category-description"
+                            placeholder="Brief description (optional)"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Color Tag</label>
+                        <input type="color" id="category-color" value="#d4af37"
+                            style="width:60px;height:35px;border:none;cursor:pointer;background:none;">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Save Category</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal-overlay" id="product-modal">
+        <div class="modal" style="max-width:600px;">
+            <div class="modal-header">
+                <h3 id="product-modal-title">Add Product</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="product-form">
+                    <div class="settings-grid">
+                        <div class="form-group">
+                            <label>Product Name *</label>
+                            <input type="text" class="form-input" id="product-name"
+                                placeholder="e.g., Silk Saree - Blue" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Category *</label>
+                            <select class="form-input" id="product-category" required>
+                                <option value="">Select Category</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Barcode</label>
+                            <input type="text" class="form-input" id="product-barcode"
+                                placeholder="Scan or enter barcode">
+                        </div>
+                        <div class="form-group">
+                            <label>Selling Price (₹) *</label>
+                            <input type="number" class="form-input" id="product-price" placeholder="0.00" min="0"
+                                step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Cost Price (₹)</label>
+                            <input type="number" class="form-input" id="product-cost-price" placeholder="0.00" min="0"
+                                step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>Stock Quantity *</label>
+                            <input type="number" class="form-input" id="product-quantity" placeholder="0" min="0"
+                                required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="form-check" style="margin-bottom:8px;">
+                            <input type="checkbox" id="product-gst-enabled">
+                            <label for="product-gst-enabled">Enable GST for this product</label>
+                        </div>
+                        <div id="gst-rate-group" style="display:none;">
+                            <label>GST Rate (%)</label>
+                            <input type="number" class="form-input" id="product-gst-rate" value="5" min="0" max="28"
+                                step="0.1" style="max-width:120px;">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea class="form-input" id="product-description"
+                            placeholder="Product description (optional)"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Product Photo</label>
+                        <input type="file" id="product-image-input" accept="image/*" class="form-input">
+                        <div class="image-preview" id="product-image-preview"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Save Product</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Modal -->
+    <div class="modal-overlay" id="invoice-modal">
+        <div class="modal invoice-modal">
+            <div class="modal-header">
+                <h3>Invoice</h3>
+                <div style="display:flex;gap:8px;">
+                    <button class="btn btn-primary btn-sm" onclick="Invoice.print()">🖨️ Print</button>
+                    <button class="modal-close">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" id="invoice-content"></div>
+        </div>
+    </div>
+
+    <!-- Scripts (order matters!) -->
+    <script src="js/utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/billing.js"></script>
+    <script src="js/barcode.js"></script>
+    <script src="js/invoice.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+
+</html>
